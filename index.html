@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cat & Mouse: Cheese Chase | By Aphiwe on Logiscool</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka for arcade headers & Inter for clean readability -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        polkaBlue: '#1e5bb8',
+                        polkaDot: '#2b6fd6',
+                        metalDark: '#4a4f55',
+                        metalLight: '#6b727a',
+                        cheeseGold: '#ffd13b',
+                        cheeseDark: '#e5a912',
+                        cyanArrow: '#12b5e5',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Arcade Polka-Dot Background matching Aphiwe's Start Screen */
+        .bg-polka-arcade {
+            background-color: #1e5bb8;
+            background-image: radial-gradient(#3478e0 2.5px, transparent 2.5px);
+            background-size: 28px 28px;
+            animation: scrollPolka 18s linear infinite;
+        }
+
+        @keyframes scrollPolka {
+            0% { background-position: 0 0; }
+            100% { background-position: 280px 0; }
+        }
+
+        /* Custom Metal Diamond-Plate Texture matching Aphiwe's Arena */
+        .bg-metal-arena {
+            background-color: #5c6268;
+            background-image: 
+                linear-gradient(45deg, rgba(255,255,255,0.06) 25%, transparent 25%), 
+                linear-gradient(-45deg, rgba(255,255,255,0.06) 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, rgba(0,0,0,0.12) 75%), 
+                linear-gradient(-45deg, transparent 75%, rgba(0,0,0,0.12) 75%);
+            background-size: 24px 24px;
+            background-position: 0 0, 0 12px, 12px -12px, -12px 0px;
+        }
+
+        /* 3D Arcade Keycap Styling */
+        .keycap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+            border: 2px solid #cbd5e1;
+            border-bottom-width: 5px;
+            border-radius: 0.65rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.25);
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            color: #1e293b;
+            transition: transform 0.1s ease, border-bottom-width 0.1s ease;
+        }
+        .keycap:active {
+            transform: translateY(3px);
+            border-bottom-width: 2px;
+        }
+
+        /* Futuristic Space Start Button Style */
+        .space-start-btn {
+            background: linear-gradient(180deg, #273735 0%, #162120 100%);
+            border: 3px solid #cbd5e1;
+            box-shadow: 0 0 0 3px #1e293b, 0 10px 25px rgba(0, 0, 0, 0.35);
+            letter-spacing: 0.14em;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .space-start-btn:hover {
+            transform: scale(1.06);
+            box-shadow: 0 0 0 3px #ffd13b, 0 14px 30px rgba(255, 209, 59, 0.35);
+        }
+
+        /* Floating animation for hero characters */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(3deg); }
+        }
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased selection:bg-cheeseGold selection:text-slate-900">
+
+    <!-- Top Navigation Bar -->
+    <nav class="sticky top-0 z-50 bg-slate-950/90 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <a href="#" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-cheeseGold flex items-center justify-center shadow-md group-hover:rotate-12 transition-transform">
+                    <!-- Mini Cheese SVG -->
+                    <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none">
+                        <path d="M4 24L18 7L32 24H4Z" fill="#F59E0B" stroke="#78350F" stroke-width="2.5" stroke-linejoin="round"/>
+                        <path d="M4 24H32V30C32 31.1 31.1 32 30 32H6C4.9 32 4 31.1 4 30V24Z" fill="#D97706" stroke="#78350F" stroke-width="2.5"/>
+                        <circle cx="15" cy="20" r="2.2" fill="#78350F"/>
+                        <circle cx="22" cy="22" r="1.8" fill="#78350F"/>
+                        <circle cx="19" cy="28" r="2" fill="#78350F"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="font-display font-bold text-lg sm:text-xl tracking-wide text-white">Cheese Chase</span>
+                    <span class="hidden sm:inline-block ml-2 text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-polkaBlue/40 text-blue-300 border border-blue-500/30">By Aphiwe</span>
+                </div>
+            </a>
+
+            <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+                <a href="#overview" class="hover:text-cheeseGold transition-colors">Story</a>
+                <a href="#characters" class="hover:text-cheeseGold transition-colors">Cast & Rules</a>
+                <a href="#controls" class="hover:text-cheeseGold transition-colors">Controls</a>
+                <a href="#simulator" class="hover:text-cheeseGold transition-colors">Play Mini-Demo</a>
+                <a href="#code-spotlight" class="hover:text-cheeseGold transition-colors">Scoolcode</a>
+            </div>
+
+            <a href="https://scoolcode.com/ide/6af961762bf5fb9619a8a70d?origin=https%3A%2F%2Fmy.logiscool.com%2Fapp%2Fproject%2F6af961762bf5fb9619a8a70d" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cheeseGold hover:bg-yellow-300 text-slate-950 font-display font-bold text-sm shadow-lg shadow-yellow-500/20 transition-all hover:-translate-y-0.5">
+                <span>Play on Logiscool</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/>
+                </svg>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section with Polka-Dot Blue Arcade Theme -->
+    <header class="relative overflow-hidden bg-polka-arcade border-b-4 border-slate-800">
+        <!-- Subtle vignette overlay for crisp text legibility -->
+        <div class="absolute inset-0 bg-gradient-to-b from-slate-950/25 via-transparent to-slate-950/50 pointer-events-none"></div>
+
+        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 lg:py-24">
+            <div class="grid lg:grid-cols-12 gap-10 items-center">
+                <!-- Left Column: Title, Creator Badge, Quick Link -->
+                <div class="lg:col-span-7 text-center lg:text-left space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-950/60 backdrop-blur-sm border border-white/20 text-sm font-medium text-blue-100 shadow-sm">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>Created by <strong>Aphiwe</strong> on Logiscool Scoolcode</span>
+                    </div>
+
+                    <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight drop-shadow-[0_4px_4px_rgba(0,0,0,0.4)]">
+                        Cat &amp; Mouse: <br class="hidden sm:inline">
+                        <span class="text-cheeseGold">Cheese Chase!</span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-blue-50 max-w-2xl mx-auto lg:mx-0 leading-relaxed drop-shadow">
+                        Pick your mouse, step onto the steel arena, and outsmart a relentless white cat! Steer with your cursor, dash with <kbd class="px-2 py-0.5 rounded bg-white/20 font-mono text-sm font-bold">W</kbd>, and snatch every slice of cheese before you get caught.
+                    </p>
+
+                    <!-- Primary Action Buttons -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                        <a href="https://scoolcode.com/ide/6af961762bf5fb9619a8a70d?origin=https%3A%2F%2Fmy.logiscool.com%2Fapp%2Fproject%2F6af961762bf5fb9619a8a70d" 
+                           target="_blank" 
+                           rel="noopener noreferrer"
+                           class="space-start-btn w-full sm:w-auto px-8 py-4 rounded-2xl text-white font-display font-bold text-lg sm:text-xl flex items-center justify-center gap-3">
+                            <span class="text-cheeseGold">▶</span>
+                            <span>PLAY OFFICIAL GAME</span>
+                        </a>
+
+                        <a href="#simulator" 
+                           class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-sm border-2 border-white/30 text-white font-display font-semibold text-base sm:text-lg flex items-center justify-center gap-2 transition-all">
+                            <span>Try Interactive Preview</span>
+                            <span>↓</span>
+                        </a>
+                    </div>
+
+                    <!-- Quick Link Copy Bar -->
+                    <div class="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-2 text-xs text-blue-100">
+                        <span class="opacity-85">Direct Scoolcode Link:</span>
+                        <div class="flex items-center gap-2 bg-slate-950/50 border border-white/15 rounded-xl px-3 py-1.5 max-w-full">
+                            <span class="font-mono truncate max-w-[220px] sm:max-w-[300px] text-blue-200">scoolcode.com/ide/6af961762bf5...</span>
+                            <button onclick="copyGameLink()" id="copyBtn" class="px-2.5 py-1 rounded-lg bg-polkaBlue hover:bg-blue-500 text-white font-semibold transition-colors shrink-0">
+                                Copy Link
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Custom Top-Down SVG Game Showcase Card -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="relative w-full max-w-md rounded-3xl bg-slate-900/80 backdrop-blur-md border-4 border-white/25 p-6 shadow-2xl">
+                        <!-- Top HUD bar mimicking the game -->
+                        <div class="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+                            <div class="px-3 py-1 rounded-lg bg-black/80 font-mono text-sm font-bold text-white border border-slate-700">
+                                cheese: <span class="text-cheeseGold">12</span>
+                            </div>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-blue-300">Arena Preview</span>
+                        </div>
+
+                        <!-- Visual Scene Diagram -->
+                        <div class="relative h-64 rounded-2xl bg-metal-arena border-2 border-slate-600 overflow-hidden flex items-center justify-center shadow-inner">
+                            <!-- Cheese SVG -->
+                            <div class="absolute top-6 left-1/2 -translate-x-1/2 animate-bounce">
+                                <svg class="w-11 h-11 drop-shadow-md" viewBox="0 0 48 48" fill="none">
+                                    <path d="M6 30L24 10L42 30H6Z" fill="#FFD13B" stroke="#78350F" stroke-width="3" stroke-linejoin="round"/>
+                                    <path d="M6 30H42V38C42 39.6 40.6 41 39 41H9C7.4 41 6 39.6 6 38V30Z" fill="#F59E0B" stroke="#78350F" stroke-width="3"/>
+                                    <circle cx="20" cy="24" r="3" fill="#B45309"/>
+                                    <circle cx="29" cy="26" r="2.2" fill="#B45309"/>
+                                    <circle cx="24" cy="35" r="2.8" fill="#B45309"/>
+                                </svg>
+                            </div>
+
+                            <!-- Grey Mouse SVG (Top-Right) -->
+                            <div class="absolute top-8 right-7 animate-float" title="Mouse_Grey_Top_Down">
+                                <svg class="w-16 h-16 -rotate-45 drop-shadow-lg" viewBox="0 0 80 80" fill="none">
+                                    <!-- Tail -->
+                                    <path d="M40 62C40 70 34 74 37 78" stroke="#F49097" stroke-width="4" stroke-linecap="round"/>
+                                    <!-- Body -->
+                                    <ellipse cx="40" cy="40" rx="15" ry="22" fill="#8E8B82" stroke="#1E293B" stroke-width="3"/>
+                                    <!-- Ears -->
+                                    <circle cx="25" cy="34" r="9" fill="#8E8B82" stroke="#1E293B" stroke-width="3"/>
+                                    <circle cx="25" cy="34" r="5" fill="#F49097"/>
+                                    <circle cx="55" cy="34" r="9" fill="#8E8B82" stroke="#1E293B" stroke-width="3"/>
+                                    <circle cx="55" cy="34" r="5" fill="#F49097"/>
+                                    <!-- Eyes -->
+                                    <circle cx="34" cy="25" r="4.5" fill="white" stroke="#1E293B" stroke-width="2"/>
+                                    <circle cx="34" cy="23.5" r="2" fill="#0F172A"/>
+                                    <circle cx="46" cy="25" r="4.5" fill="white" stroke="#1E293B" stroke-width="2"/>
+                                    <circle cx="46" cy="23.5" r="2" fill="#0F172A"/>
+                                    <!-- Whiskers -->
+                                    <path d="M28 19L18 16M28 22L17 22M52 19L62 16M52 22L63 22" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/>
+                                    <!-- Pink Nose -->
+                                    <circle cx="40" cy="15" r="5.5" fill="#FF8FA3" stroke="#1E293B" stroke-width="2.5"/>
+                                </svg>
+                            </div>
+
+                            <!-- Chase Path Dashed Line -->
+                            <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 300 220">
+                                <path d="M 85 165 Q 150 115 215 65" stroke="#FFD13B" stroke-width="3" stroke-dasharray="7 7" fill="none" opacity="0.85"/>
+                            </svg>
+
+                            <!-- White Cat SVG (Bottom-Left) -->
+                            <div class="absolute bottom-6 left-7" title="Playful_Cat_Top_Down_White">
+                                <svg class="w-20 h-20 rotate-45 drop-shadow-xl" viewBox="0 0 90 90" fill="none">
+                                    <!-- Tail -->
+                                    <path d="M45 68C45 78 53 82 48 87" stroke="#CBD5E1" stroke-width="5" stroke-linecap="round"/>
+                                    <path d="M45 68C45 78 53 82 48 87" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+                                    <!-- Body -->
+                                    <ellipse cx="45" cy="45" rx="18" ry="24" fill="#F8FAFC" stroke="#334155" stroke-width="3"/>
+                                    <!-- Pink Collar -->
+                                    <path d="M30 31Q45 36 60 31" stroke="#EC4899" stroke-width="4" stroke-linecap="round"/>
+                                    <!-- Pointed Cat Ears -->
+                                    <path d="M27 28L23 13L38 21Z" fill="#F8FAFC" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
+                                    <path d="M63 28L67 13L52 21Z" fill="#F8FAFC" stroke="#334155" stroke-width="3" stroke-linejoin="round"/>
+                                    <!-- Eyes -->
+                                    <circle cx="38" cy="24" r="3.5" fill="#38BDF8" stroke="#0F172A" stroke-width="1.5"/>
+                                    <circle cx="52" cy="24" r="3.5" fill="#38BDF8" stroke="#0F172A" stroke-width="1.5"/>
+                                    <!-- Nose -->
+                                    <path d="M42 17H48L45 20Z" fill="#F472B6"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <p class="text-center text-xs text-slate-300 mt-3">
+                            Every <strong>3 seconds</strong>, the white cat glides directly toward your mouse's coordinates!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Section 1: Game Overview & Story -->
+    <section id="overview" class="py-16 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+            <span class="text-xs font-bold uppercase tracking-widest text-cheeseGold">Game Premise</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">Survive the Steel Floor Arena</h2>
+            <p class="text-slate-300 mt-4 leading-relaxed">
+                Designed and coded by <strong>Aphiwe</strong> in Logiscool's Scoolcode environment, <em>Cat &amp; Mouse: Cheese Chase</em> is a fast-paced top-down survival arcade game where quick reflexes and sharp turns are the only things keeping you off the Game Over castle screen.
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+            <!-- Step 1 -->
+            <div class="rounded-3xl bg-slate-900 border border-slate-800 p-6 sm:p-8 hover:border-polkaBlue transition-colors">
+                <div class="w-12 h-12 rounded-2xl bg-polkaBlue/30 border border-blue-400/30 flex items-center justify-center text-2xl mb-5">
+                    🎨
+                </div>
+                <h3 class="font-display text-xl font-bold text-white mb-2">1. Pick Your Mouse</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    Start on the scrolling blue polka-dot menu! Click the left or right cyan arrows to switch between the classic <strong>Grey Mouse</strong> and the sleek <strong>White Mouse</strong> before hitting <strong>START</strong>.
+                </p>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="rounded-3xl bg-slate-900 border border-slate-800 p-6 sm:p-8 hover:border-cheeseGold transition-colors">
+                <div class="w-12 h-12 rounded-2xl bg-cheeseGold/20 border border-cheeseGold/30 flex items-center justify-center text-2xl mb-5">
+                    🧀
+                </div>
+                <h3 class="font-display text-xl font-bold text-white mb-2">2. Collect Spawning Cheese</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    Fresh slices of cheese appear at random coordinates across the diamond-plate metal floor every <strong>5 to 15 seconds</strong>. Touch each slice to boost your <code class="text-cheeseGold font-mono">cheese</code> score!
+                </p>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="rounded-3xl bg-slate-900 border border-slate-800 p-6 sm:p-8 hover:border-rose-500 transition-colors">
+                <div class="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-2xl mb-5">
+                    🐱
+                </div>
+                <h3 class="font-display text-xl font-bold text-white mb-2">3. Outrun the White Cat</h3>
+                <p class="text-slate-400 text-sm leading-relaxed">
+                    The white cat spawns at the bottom-left corner (<code class="text-slate-300 font-mono">-260, -150</code>) and relentlessly locks onto your position, gliding straight toward you every <strong>3 seconds</strong>!
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 2: Interactive Character & Arena Inspector -->
+    <section id="characters" class="py-16 sm:py-20 bg-slate-900/60 border-y border-slate-800 px-4 sm:px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-cyanArrow">In-Game Actors &amp; Scenes</span>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">Meet the Cast &amp; Mechanics</h2>
+                </div>
+                <!-- Interactive Filter Tabs -->
+                <div class="flex flex-wrap gap-2" role="tablist">
+                    <button onclick="selectActorTab('mouse')" id="tab-mouse" class="actor-tab px-4 py-2 rounded-xl font-display font-semibold text-sm bg-polkaBlue text-white shadow">
+                        🐭 The Mouse
+                    </button>
+                    <button onclick="selectActorTab('cat')" id="tab-cat" class="actor-tab px-4 py-2 rounded-xl font-display font-semibold text-sm bg-slate-800 text-slate-300 hover:bg-slate-700">
+                        🐱 White Cat
+                    </button>
+                    <button onclick="selectActorTab('cheese')" id="tab-cheese" class="actor-tab px-4 py-2 rounded-xl font-display font-semibold text-sm bg-slate-800 text-slate-300 hover:bg-slate-700">
+                        🧀 The Cheese
+                    </button>
+                    <button onclick="selectActorTab('scenes')" id="tab-scenes" class="actor-tab px-4 py-2 rounded-xl font-display font-semibold text-sm bg-slate-800 text-slate-300 hover:bg-slate-700">
+                        🏰 3 Game Scenes
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive Detail Card -->
+            <div id="actor-detail-panel" class="rounded-3xl bg-slate-950 border border-slate-800 p-6 sm:p-10 shadow-xl">
+                <!-- Populated dynamically via JS for snappy interactive switching -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: How to Play & Controls -->
+    <section id="controls" class="py-16 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-xs font-bold uppercase tracking-widest text-cheeseGold">Player Guide</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">Controls &amp; Survival Tips</h2>
+            <p class="text-slate-400 mt-3 text-sm sm:text-base">
+                Master Aphiwe's unique cursor-aiming + keyboard movement system to dodge the cat at the last millisecond.
+            </p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Control 1: Mouse Pointer -->
+            <div class="rounded-3xl bg-slate-900 border border-slate-800 p-6 flex flex-col items-center text-center">
+                <div class="h-16 flex items-center justify-center mb-4">
+                    <div class="w-12 h-14 rounded-2xl border-2 border-slate-400 bg-slate-800 flex justify-center pt-2 shadow-md">
+                        <div class="w-1.5 h-3.5 rounded-full bg-cheeseGold animate-bounce"></div>
+                    </div>
+                </div>
+                <h3 class="font-display text-lg font-bold text-white">Mouse Cursor</h3>
+                <p class="text-xs font-mono text-blue-400 mt-1">pointTowards(Pointer)</p>
+                <p class="text-slate-400 text-sm mt-3">
+                    Move your mouse pointer around the screen to aim the direction your mouse faces.
+                </p>
+            </div>
+
+            <!-- Control 2: W Key -->
+            <div class="rounded-3xl bg-slate-900 border border-slate-800 p-6 flex flex-col items-center text-center">
+                <div class="h-16 flex items-center justify-center mb-4">
+                    <span class="keycap w-14 h-14 text-2xl">W</span>
+                </div>
+                <h3 class="font-display text-lg font-bold text-white">Move Forward</h3>
+                <p class="text-xs font-mono text-blue-400 mt-1">keyPressed("w") → move(4)</p>
+                <p class="text-slate-400 text-sm mt-3">
+                    Press <strong class="text-white">W</strong> to sprint forward in the exact direction your mouse is pointing!
+                </p>
+            </div>
+
+            <!-- Control 3: Up Arrow -->
+            <div class="rounded-3xl bg-slate-900 border border-slate-800 p-6 flex flex-col items-center text-center">
+                <div class="h-16 flex items-center justify-center mb-4">
+                    <span class="keycap w-14 h-14 text-2xl">↑</span>
+                </div>
+                <h3 class="font-display text-lg font-bold text-white">Upward Nudge</h3>
+                <p class="text-xs font-mono text-blue-400 mt-1">up arrow → y += 10</p>
+                <p class="text-slate-400 text-sm mt-3">
+                    Tap the <strong class="text-white">Up Arrow</strong> for a quick vertical boost upward when cornered.
+                </p>
+            </div>
+
+            <!-- Control 4: Click UI -->
+            <div class="rounded-3xl bg-slate-900 border border-slate-800 p-6 flex flex-col items-center text-center">
+                <div class="h-16 flex items-center justify-center mb-4">
+                    <div class="flex items-center gap-2">
+                        <span class="px-3 py-1.5 rounded-lg bg-cyanArrow text-slate-950 font-display font-bold text-sm shadow">◀ ▶</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-slate-700 border border-slate-400 text-white font-display font-bold text-xs">START</span>
+                    </div>
+                </div>
+                <h3 class="font-display text-lg font-bold text-white">Select &amp; Launch</h3>
+                <p class="text-xs font-mono text-blue-400 mt-1">broadcast("START")</p>
+                <p class="text-slate-400 text-sm mt-3">
+                    Click the blue arrows to swap mouse colors, then click <strong>START</strong> to enter the arena.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: Interactive Mini-Preview Simulator -->
+    <section id="simulator" class="py-16 sm:py-20 bg-slate-900/80 border-y border-slate-800 px-4 sm:px-6">
+        <div class="max-w-5xl mx-auto">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Interactive Browser Preview</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Try Aphiwe's Game Mechanics Right Here!</h2>
+                    <p class="text-slate-400 text-sm mt-1">
+                        Choose your mouse skin, click <strong>START</strong>, aim with your cursor, and hold <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 font-mono text-xs text-white">W</kbd> (or tap/drag on mobile) to collect cheese!
+                    </p>
+                </div>
+                <a href="https://scoolcode.com/ide/6af961762bf5fb9619a8a70d?origin=https%3A%2F%2Fmy.logiscool.com%2Fapp%2Fproject%2F6af961762bf5fb9619a8a70d" 
+                   target="_blank" 
+                   rel="noopener noreferrer"
+                   class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-polkaBlue hover:bg-blue-500 text-white font-display font-semibold text-sm transition-colors">
+                    <span>Open Full Scoolcode Project ↗</span>
+                </a>
+            </div>
+
+            <!-- Game Canvas Wrapper -->
+            <div class="relative rounded-3xl overflow-hidden border-4 border-slate-700 shadow-2xl bg-polkaBlue">
+                <div id="canvasContainer" class="relative w-full aspect-[16/9] min-h-[340px] max-h-[520px]">
+                    <canvas id="gameCanvas" class="block w-full h-full cursor-crosshair touch-none"></canvas>
+                </div>
+                <!-- Bottom Status & Mobile Helper Bar -->
+                <div class="bg-slate-950 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-300 border-t border-slate-800">
+                    <div class="flex items-center gap-4">
+                        <span><strong>Desktop:</strong> Aim with Mouse + Hold <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-cheeseGold font-mono">W</kbd></span>
+                        <span class="hidden sm:inline text-slate-600">|</span>
+                        <span><strong>Touchscreen:</strong> Touch &amp; drag anywhere on the arena to steer and sprint!</span>
+                    </div>
+                    <button onclick="resetSimulator()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold transition-colors">
+                        ↻ Reset Menu
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 5: Behind the Code (Developer Spotlight for Aphiwe) -->
+    <section id="code-spotlight" class="py-16 sm:py-20 px-4 sm:px-6 max-w-6xl mx-auto">
+        <div class="mb-12">
+            <span class="text-xs font-bold uppercase tracking-widest text-purple-400">Developer Spotlight</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mt-2">How Aphiwe Built This in Scoolcode</h2>
+            <p class="text-slate-300 mt-3 max-w-3xl leading-relaxed">
+                Looking under the hood of Aphiwe's project reveals great game-design architecture—from multi-scene transitions and character customization to autonomous enemy tracking and randomized item cloning!
+            </p>
+        </div>
+
+        <!-- 4 Programming Concepts Used -->
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-14">
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                <div class="text-blue-400 font-mono text-xs font-bold mb-2">broadcast("START")</div>
+                <h3 class="font-display text-lg font-bold text-white mb-1.5">Event Signals</h3>
+                <p class="text-slate-400 text-sm">
+                    Uses custom signals (<code class="text-slate-300">"START"</code>, <code class="text-slate-300">"next costume"</code>, <code class="text-slate-300">"lost"</code>) to coordinate all 7 actors cleanly.
+                </p>
+            </div>
+
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                <div class="text-emerald-400 font-mono text-xs font-bold mb-2">setScene(...)</div>
+                <h3 class="font-display text-lg font-bold text-white mb-1.5">3-Stage Architecture</h3>
+                <p class="text-slate-400 text-sm">
+                    Transitions seamlessly from the scrolling <em>Polka Dot Field</em> menu to the <em>Metal Panel</em> arena and <em>Castle Game Over</em> screen.
+                </p>
+            </div>
+
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                <div class="text-cheeseGold font-mono text-xs font-bold mb-2">createCloneAndWait()</div>
+                <h3 class="font-display text-lg font-bold text-white mb-1.5">Dynamic Clones</h3>
+                <p class="text-slate-400 text-sm">
+                    Spawns independent cheese clones at random coordinates using <code class="text-slate-300">Math.randomBetween()</code> so multiple pieces can appear.
+                </p>
+            </div>
+
+            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-5">
+                <div class="text-rose-400 font-mono text-xs font-bold mb-2">glideSecondsTo(3, ...)</div>
+                <h3 class="font-display text-lg font-bold text-white mb-1.5">Chaser AI Loop</h3>
+                <p class="text-slate-400 text-sm">
+                    The White Cat continuously calculates the mouse's <code class="text-slate-300">x</code> and <code class="text-slate-300">y</code> coordinates and glides toward them.
+                </p>
+            </div>
+        </div>
+
+        <!-- Encouraging Version 2.0 Pro-Tips for Aphiwe -->
+        <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-blue-950/50 border-2 border-blue-500/30 p-6 sm:p-8 shadow-xl">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="px-3 py-1 rounded-full bg-cheeseGold text-slate-950 font-display font-bold text-xs uppercase tracking-wider">Version 2.0 Upgrade Ideas</span>
+                <h3 class="font-display text-xl sm:text-2xl font-bold text-white">Developer Pro-Tips for Aphiwe!</h3>
+            </div>
+            <p class="text-slate-300 text-sm sm:text-base mb-6 leading-relaxed">
+                Awesome job building the character selector and cat AI, Aphiwe! Here are two super helpful Scoolcode upgrades you can add to make your game even smoother:
+            </p>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Tip 1: Fixing variable t for Cheese Spawning -->
+                <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h4 class="font-display font-bold text-cheeseGold text-base">1. Activate Cheese Spawning on START</h4>
+                            <button onclick="copySnippet('snippet1', this)" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition-colors">
+                                Copy Code
+                            </button>
+                        </div>
+                        <p class="text-slate-400 text-xs sm:text-sm mb-3 leading-relaxed">
+                            In your stage code, <code class="text-blue-300">let t;</code> starts empty, so <code class="text-blue-300">while(t == true)</code> in your Cheese actor waits until <code class="text-blue-300">t</code> is set to <code class="text-emerald-400">true</code>! Add <code class="text-emerald-400">t = true;</code> inside <code class="text-blue-300">when signalReceived("START")</code> so cheese spawns right away!
+                        </p>
+                    </div>
+                    <pre id="snippet1" class="rounded-xl bg-slate-900 border border-slate-800 p-3.5 font-mono text-xs text-emerald-300 overflow-x-auto">when signalReceived("START") {
+    t = true;
+    setScene(Metal_Panel_Square_Grey);
+    showVariable(ref cheese);
+}</pre>
+                </div>
+
+                <!-- Tip 2: Smooth Hold-to-Move with W + Selected Skin -->
+                <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h4 class="font-display font-bold text-cyanArrow text-base">2. Smooth Hold-to-Run &amp; White Mouse Skin</h4>
+                            <button onclick="copySnippet('snippet2', this)" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition-colors">
+                                Copy Code
+                            </button>
+                        </div>
+                        <p class="text-slate-400 text-xs sm:text-sm mb-3 leading-relaxed">
+                            Putting <code class="text-blue-300">if(isKeyPressed("w"))</code> inside your <code class="text-blue-300">while(true)</code> loop lets players hold <strong>W</strong> continuously without tapping repeatedly!
+                        </p>
+                    </div>
+                    <pre id="snippet2" class="rounded-xl bg-slate-900 border border-slate-800 p-3.5 font-mono text-xs text-blue-300 overflow-x-auto">while(true) {
+    bounceOffEdge();
+    pointTowards(Pointer.position);
+    if(isKeyPressed("w")) {
+        move(4);
+    }
+}</pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-800 py-10 px-4 sm:px-6">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div>
+                <p class="font-display font-bold text-lg text-white">Cat &amp; Mouse: Cheese Chase</p>
+                <p class="text-slate-400 text-sm">Created by <span class="text-cheeseGold font-semibold">Aphiwe</span> using Logiscool Scoolcode</p>
+            </div>
+            <a href="https://scoolcode.com/ide/6af961762bf5fb9619a8a70d?origin=https%3A%2F%2Fmy.logiscool.com%2Fapp%2Fproject%2F6af961762bf5fb9619a8a70d" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="px-5 py-2.5 rounded-xl bg-cheeseGold hover:bg-yellow-300 text-slate-950 font-display font-bold text-sm transition-transform hover:scale-105">
+                Launch Game on Scoolcode ↗
+            </a>
+        </div>
+    </footer>
+
+    <!-- Toast Message Box (Replaces alert() cleanly) -->
+    <div id="toastBox" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="px-4 py-3 rounded-2xl bg-slate-900 border border-cheeseGold text-white text-sm font-medium shadow-2xl flex items-center gap-2.5">
+            <span class="text-cheeseGold text-base">✓</span>
+            <span id="toastMessage">Copied to clipboard!</span>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. CLIPBOARD HELPER & TOAST NOTIFICATION
+        // ==========================================
+        function showToast(msg) {
+            const toast = document.getElementById('toastBox');
+            const text = document.getElementById('toastMessage');
+            text.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        function copyTextFallback(text, successMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (err) {
+                showToast('Press Ctrl+C to copy!');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function copyGameLink() {
+            const url = "https://scoolcode.com/ide/6af961762bf5fb9619a8a70d?origin=https%3A%2F%2Fmy.logiscool.com%2Fapp%2Fproject%2F6af961762bf5fb9619a8a70d";
+            copyTextFallback(url, "Game link copied! Ready to share.");
+        }
+
+        function copySnippet(elementId, btn) {
+            const code = document.getElementById(elementId).innerText;
+            copyTextFallback(code, "Scoolcode snippet copied!");
+            const original = btn.textContent;
+            btn.textContent = "Copied!";
+            setTimeout(() => btn.textContent = original, 1800);
+        }
+
+        // ==========================================
+        // 2. INTERACTIVE CAST & MECHANICS TABS
+        // ==========================================
+        const actorData = {
+            mouse: {
+                badge: "Player Actor • Mouse_Grey_Top_Down",
+                title: "The Nimble Mouse (Grey & White Skins)",
+                summary: "Before the match begins, you choose between the Grey Mouse and White Mouse on the character select screen. Once START is clicked, your mouse spawns in the top-right corner at 25% scale.",
+                stats: [
+                    { label: "Spawn Coordinates", value: "(260, 150)" },
+                    { label: "Actor Scale", value: "25%" },
+                    { label: "Steering", value: "Points at Cursor" },
+                    { label: "Edge Behavior", value: "bounceOffEdge()" }
+                ],
+                extra: "Equipped with 22 animation costumes including Idle, Walk, Run, Jump, and Knocked Out!"
+            },
+            cat: {
+                badge: "Chaser AI • Playful_Cat_Top_Down_White",
+                title: "The Relentless White Cat",
+                summary: "Spawning in the opposite bottom-left corner, the White Cat constantly tracks your mouse's live X and Y position. Every 3 seconds, it glides straight toward where you are standing!",
+                stats: [
+                    { label: "Spawn Coordinates", value: "(-260, -150)" },
+                    { label: "Actor Scale", value: "25%" },
+                    { label: "Chase Speed", value: "3s Glide Cycle" },
+                    { label: "On Touch", value: "Triggers Game Over" }
+                ],
+                extra: "Features 37 distinct Scoolcode costumes including Look, Walk, Run, Roll, and Sleep animations."
+            },
+            cheese: {
+                badge: "Collectible Clones • Cheese",
+                title: "Randomized Arena Cheese",
+                summary: "Using Scoolcode's clone generator, slices of cheese materialize at unpredictable spots across the steel floor every 5 to 15 seconds. Touching a clone hides it and increments your score.",
+                stats: [
+                    { label: "Spawn Interval", value: "5 – 15 Seconds" },
+                    { label: "X Spawn Range", value: "-300 to 300" },
+                    { label: "Y Spawn Range", value: "-170 to 180" },
+                    { label: "Point Value", value: "+1 Cheese" }
+                ],
+                extra: "Includes both Cheese Whole and Cheese Bite costumes in the actor library."
+            },
+            scenes: {
+                badge: "Stage & Backdrops • 3 Environments",
+                title: "Three Distinct Arcade Scenes",
+                summary: "Aphiwe structured the game into three clear stages: a kinetic start menu, an industrial battle floor, and a dramatic Game Over screen.",
+                stats: [
+                    { label: "1. Start Menu", value: "Polka Dot Field Blue" },
+                    { label: "2. Main Arena", value: "Metal Panel Square Grey" },
+                    { label: "3. Defeat Screen", value: "Castle Game Over" },
+                    { label: "Menu Scroll Speed", value: "0.05 Horizontal" }
+                ],
+                extra: "Controlled smoothly via stage signals: START and lost."
+            }
+        };
+
+        function selectActorTab(key) {
+            // Update button active styles
+            document.querySelectorAll('.actor-tab').forEach(btn => {
+                btn.classList.remove('bg-polkaBlue', 'text-white', 'shadow');
+                btn.classList.add('bg-slate-800', 'text-slate-300');
+            });
+            const activeBtn = document.getElementById('tab-' + key);
+            activeBtn.classList.remove('bg-slate-800', 'text-slate-300');
+            activeBtn.classList.add('bg-polkaBlue', 'text-white', 'shadow');
+
+            // Render detail content
+            const data = actorData[key];
+            const panel = document.getElementById('actor-detail-panel');
+            panel.innerHTML = `
+                <div class="grid lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-4">
+                        <span class="inline-block px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 font-mono text-xs text-blue-300">
+                            ${data.badge}
+                        </span>
+                        <h3 class="font-display text-2xl sm:text-3xl font-bold text-white">${data.title}</h3>
+                        <p class="text-slate-300 leading-relaxed text-sm sm:text-base">${data.summary}</p>
+                        <p class="text-xs text-slate-400 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3">
+                            ✨ <strong>Scoolcode Detail:</strong> ${data.extra}
+                        </p>
+                    </div>
+                    <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+                        ${data.stats.map(s => `
+                            <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4">
+                                <div class="text-xs text-slate-400 font-medium">${s.label}</div>
+                                <div class="font-display font-bold text-base sm:text-lg text-cheeseGold mt-1">${s.value}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 3. PLAYABLE HTML5 CANVAS MINI-SIMULATOR
+        // ==========================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('canvasContainer');
+
+        let gameState = 'MENU'; // 'MENU' | 'PLAYING' | 'GAMEOVER'
+        let mouseColor = 'grey'; // 'grey' | 'white'
+        let cheeseScore = 0;
+        let polkaOffset = 0;
+
+        // Entities (normalized to canvas width/height)
+        const player = { x: 0, y: 0, angle: 0, radius: 18 };
+        const cat = { x: 0, y: 0, angle: 0, radius: 22, targetX: 0, targetY: 0, startX: 0, startY: 0, glideTimer: 0, glideDuration: 3.0 };
+        let cheeses = [];
+        let cheeseSpawnTimer = 1.5;
+
+        // Input tracking
+        const pointer = { x: 0, y: 0, isDown: false };
+        const keys = { w: false, ArrowUp: false };
+
+        function resizeCanvas() {
+            const rect = container.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        function resetSimulator() {
+            gameState = 'MENU';
+            cheeseScore = 0;
+            cheeses = [];
+        }
+
+        function startGame() {
+            gameState = 'PLAYING';
+            cheeseScore = 0;
+            // Spawn mouse top-right (matching 260, 150)
+            player.x = canvas.width * 0.82;
+            player.y = canvas.height * 0.22;
+            // Spawn cat bottom-left (matching -260, -150)
+            cat.x = canvas.width * 0.18;
+            cat.y = canvas.height * 0.78;
+            cat.startX = cat.x;
+            cat.startY = cat.y;
+            cat.targetX = player.x;
+            cat.targetY = player.y;
+            cat.glideTimer = 0;
+
+            // Spawn one initial cheese + schedule random spawns
+            cheeses = [];
+            spawnCheese();
+            cheeseSpawnTimer = 4.0;
+        }
+
+        function spawnCheese() {
+            const pad = 45;
+            cheeses.push({
+                x: pad + Math.random() * (canvas.width - pad * 2),
+                y: pad + Math.random() * (canvas.height - pad * 2),
+                radius: 16
+            });
+        }
+
+        // Pointer & Touch Events
+        function updatePointerPos(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            pointer.x = clientX - rect.left;
+            pointer.y = clientY - rect.top;
+        }
+
+        canvas.addEventListener('mousemove', (e) => {
+            updatePointerPos(e.clientX, e.clientY);
+        });
+
+        canvas.addEventListener('mousedown', (e) => {
+            updatePointerPos(e.clientX, e.clientY);
+            pointer.isDown = true;
+            handleCanvasClick(pointer.x, pointer.y);
+        });
+
+        window.addEventListener('mouseup', () => {
+            pointer.isDown = false;
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            updatePointerPos(touch.clientX, touch.clientY);
+            pointer.isDown = true;
+            handleCanvasClick(pointer.x, pointer.y);
+        }, { passive: false });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            updatePointerPos(touch.clientX, touch.clientY);
+        }, { passive: false });
+
+        canvas.addEventListener('touchend', () => {
+            pointer.isDown = false;
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'w' || e.key === 'W') keys.w = true;
+            if (e.key === 'ArrowUp') {
+                keys.ArrowUp = true;
+                if (gameState === 'PLAYING') {
+                    player.y = Math.max(player.radius, player.y - 14);
+                }
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'w' || e.key === 'W') keys.w = false;
+            if (e.key === 'ArrowUp') keys.ArrowUp = false;
+        });
+
+        function handleCanvasClick(x, y) {
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+
+            if (gameState === 'MENU') {
+                // START button hit area (top center)
+                if (x >= cx - 95 && x <= cx + 95 && y >= cy * 0.22 && y <= cy * 0.22 + 54) {
+                    startGame();
+                    return;
+                }
+                // Left Arrow hit area
+                if (x >= cx - 150 && x <= cx - 75 && y >= cy - 30 && y <= cy + 40) {
+                    mouseColor = mouseColor === 'grey' ? 'white' : 'grey';
+                    return;
+                }
+                // Right Arrow hit area
+                if (x >= cx + 75 && x <= cx + 150 && y >= cy - 30 && y <= cy + 40) {
+                    mouseColor = mouseColor === 'grey' ? 'white' : 'grey';
+                    return;
+                }
+            } else if (gameState === 'GAMEOVER') {
+                // Play Again button
+                if (x >= cx - 105 && x <= cx + 105 && y >= cy + 35 && y <= cy + 85) {
+                    startGame();
+                }
+            }
+        }
+
+        // Drawing helpers
+        function drawTopDownMouse(x, y, angle, scale, colorType) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle + Math.PI / 2);
+            ctx.scale(scale, scale);
+
+            const fur = colorType === 'grey' ? '#8e8b82' : '#f8fafc';
+            const stroke = '#1e293b';
+
+            // Tail
+            ctx.beginPath();
+            ctx.moveTo(0, 22);
+            ctx.quadraticCurveTo(-8, 34, -3, 42);
+            ctx.strokeStyle = '#f49097';
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            // Body
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 15, 22, 0, 0, Math.PI * 2);
+            ctx.fillStyle = fur;
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = stroke;
+            ctx.stroke();
+
+            // Ears
+            [-14, 14].forEach(ex => {
+                ctx.beginPath();
+                ctx.arc(ex, -6, 8.5, 0, Math.PI * 2);
+                ctx.fillStyle = fur;
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(ex, -6, 4.5, 0, Math.PI * 2);
+                ctx.fillStyle = '#f49097';
+                ctx.fill();
+            });
+
+            // Eyes
+            [-6, 6].forEach(eyeX => {
+                ctx.beginPath();
+                ctx.arc(eyeX, -14, 4, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(eyeX, -15.5, 1.8, 0, Math.PI * 2);
+                ctx.fillStyle = '#0f172a';
+                ctx.fill();
+            });
+
+            // Nose
+            ctx.beginPath();
+            ctx.arc(0, -23, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#ff8fa3';
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawTopDownCat(x, y, angle) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle + Math.PI / 2);
+
+            // Tail
+            ctx.beginPath();
+            ctx.moveTo(0, 22);
+            ctx.quadraticCurveTo(10, 34, 4, 43);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            // Body
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 17, 23, 0, 0, Math.PI * 2);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = '#334155';
+            ctx.stroke();
+
+            // Pink Collar
+            ctx.beginPath();
+            ctx.moveTo(-14, -12);
+            ctx.quadraticCurveTo(0, -7, 14, -12);
+            ctx.strokeStyle = '#ec4899';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            // Ears
+            ctx.beginPath();
+            ctx.moveTo(-16, -14);
+            ctx.lineTo(-20, -29);
+            ctx.lineTo(-6, -21);
+            ctx.closePath();
+            ctx.fillStyle = '#f8fafc';
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(16, -14);
+            ctx.lineTo(20, -29);
+            ctx.lineTo(6, -21);
+            ctx.closePath();
+            ctx.fillStyle = '#f8fafc';
+            ctx.fill();
+            ctx.stroke();
+
+            // Eyes
+            [-6, 6].forEach(ex => {
+                ctx.beginPath();
+                ctx.arc(ex, -17, 3, 0, Math.PI * 2);
+                ctx.fillStyle = '#38bdf8';
+                ctx.fill();
+            });
+
+            ctx.restore();
+        }
+
+        function drawCheese(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.beginPath();
+            ctx.moveTo(-15, 8);
+            ctx.lineTo(0, -12);
+            ctx.lineTo(15, 8);
+            ctx.closePath();
+            ctx.fillStyle = '#ffd13b';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#78350f';
+            ctx.stroke();
+
+            ctx.fillStyle = '#b45309';
+            ctx.beginPath();
+            ctx.arc(-3, 2, 2.2, 0, Math.PI * 2);
+            ctx.arc(5, 3, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawCyanArrow(x, y, dir) {
+            ctx.save();
+            ctx.translate(x, y);
+            if (dir === 'left') ctx.rotate(Math.PI);
+            ctx.fillStyle = '#12b5e5';
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-22, -9);
+            ctx.lineTo(4, -9);
+            ctx.lineTo(4, -18);
+            ctx.lineTo(24, 0);
+            ctx.lineTo(4, 18);
+            ctx.lineTo(4, 9);
+            ctx.lineTo(-22, 9);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        let lastTime = performance.now();
+
+        function gameLoop(now) {
+            const dt = Math.min((now - lastTime) / 1000, 0.05);
+            lastTime = now;
+
+            const w = canvas.width;
+            const h = canvas.height;
+            const cx = w / 2;
+            const cy = h / 2;
+
+            if (gameState === 'MENU') {
+                // Scrolling Polka Dot Field Blue
+                polkaOffset = (polkaOffset + 25 * dt) % 28;
+                ctx.fillStyle = '#1e5bb8';
+                ctx.fillRect(0, 0, w, h);
+
+                ctx.fillStyle = '#3478e0';
+                for (let gx = -28 + polkaOffset; gx < w + 28; gx += 28) {
+                    for (let gy = 14; gy < h; gy += 28) {
+                        ctx.beginPath();
+                        ctx.arc(gx, gy, 2.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // Futuristic START button
+                const btnX = cx - 90;
+                const btnY = cy * 0.22;
+                ctx.fillStyle = '#1e2b29';
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.roundRect(btnX, btnY, 180, 52, 12);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '700 24px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('START', cx, btnY + 27);
+
+                // Left & Right Cyan Arrows
+                drawCyanArrow(cx - 110, cy + 10, 'left');
+                drawCyanArrow(cx + 110, cy + 10, 'right');
+
+                // Center Mouse Skin Preview
+                drawTopDownMouse(cx, cy + 10, -Math.PI / 2, 1.9, mouseColor);
+
+                ctx.fillStyle = '#dbeafe';
+                ctx.font = '600 13px "Inter", sans-serif';
+                ctx.fillText(`Selected: ${mouseColor === 'grey' ? 'Grey Mouse' : 'White Mouse'} (Click arrows to swap)`, cx, h - 22);
+
+            } else if (gameState === 'PLAYING') {
+                // Metal Panel Arena background
+                ctx.fillStyle = '#5c6268';
+                ctx.fillRect(0, 0, w, h);
+
+                // Grid lines mimicking metal panels
+                ctx.strokeStyle = '#474c52';
+                ctx.lineWidth = 2;
+                for (let x = 0; x < w; x += 120) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, h);
+                    ctx.stroke();
+                }
+                for (let y = 0; y < h; y += 90) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(w, y);
+                    ctx.stroke();
+                }
+
+                // Player Aim & Movement
+                const dx = pointer.x - player.x;
+                const dy = pointer.y - player.y;
+                if (Math.hypot(dx, dy) > 2) {
+                    player.angle = Math.atan2(dy, dx);
+                }
+
+                // Move forward when holding W or touching/dragging on mobile
+                if (keys.w || pointer.isDown) {
+                    const speed = 220;
+                    player.x += Math.cos(player.angle) * speed * dt;
+                    player.y += Math.sin(player.angle) * speed * dt;
+                }
+
+                // Bounce off edge
+                player.x = Math.max(player.radius, Math.min(w - player.radius, player.x));
+                player.y = Math.max(player.radius, Math.min(h - player.radius, player.y));
+
+                // Cheese spawning & collection
+                cheeseSpawnTimer -= dt;
+                if (cheeseSpawnTimer <= 0) {
+                    spawnCheese();
+                    cheeseSpawnTimer = 5 + Math.random() * 6;
+                }
+
+                for (let i = cheeses.length - 1; i >= 0; i--) {
+                    const c = cheeses[i];
+                    drawCheese(c.x, c.y);
+                    if (Math.hypot(player.x - c.x, player.y - c.y) < player.radius + c.radius) {
+                        cheeses.splice(i, 1);
+                        cheeseScore += 1;
+                    }
+                }
+
+                // White Cat AI: glides to player's position every 3 seconds
+                cat.glideTimer += dt;
+                if (cat.glideTimer >= cat.glideDuration) {
+                    cat.glideTimer = 0;
+                    cat.startX = cat.x;
+                    cat.startY = cat.y;
+                    cat.targetX = player.x;
+                    cat.targetY = player.y;
+                }
+                const progress = cat.glideTimer / cat.glideDuration;
+                cat.x = cat.startX + (cat.targetX - cat.startX) * progress;
+                cat.y = cat.startY + (cat.targetY - cat.startY) * progress;
+                cat.angle = Math.atan2(player.y - cat.y, player.x - cat.x);
+
+                // Draw Actors
+                drawTopDownMouse(player.x, player.y, player.angle, 0.85, mouseColor);
+                drawTopDownCat(cat.x, cat.y, cat.angle);
+
+                // Score HUD (top-left black box matching Aphiwe's screenshot)
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
+                ctx.beginPath();
+                ctx.roundRect(14, 14, 125, 38, 8);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '600 16px "Inter", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`cheese: ${cheeseScore}`, 26, 33);
+
+                // Check Cat Collision
+                if (Math.hypot(player.x - cat.x, player.y - cat.y) < player.radius + cat.radius - 4) {
+                    gameState = 'GAMEOVER';
+                }
+
+            } else if (gameState === 'GAMEOVER') {
+                // Castle Game Over Theme
+                ctx.fillStyle = '#1e1b4b';
+                ctx.fillRect(0, 0, w, h);
+
+                ctx.fillStyle = '#ffd13b';
+                ctx.font = '700 36px "Fredoka", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('CASTLE GAME OVER!', cx, cy - 45);
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '600 18px "Inter", sans-serif';
+                ctx.fillText(`Final Cheese Collected: ${cheeseScore}`, cx, cy);
+
+                // Try Again Button
+                ctx.fillStyle = '#ffd13b';
+                ctx.beginPath();
+                ctx.roundRect(cx - 100, cy + 35, 200, 48, 12);
+                ctx.fill();
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '700 18px "Fredoka", sans-serif';
+                ctx.fillText('PLAY AGAIN', cx, cy + 60);
+            }
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Initialize on Window Load
+        window.onload = function () {
+            selectActorTab('mouse');
+            resizeCanvas();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
